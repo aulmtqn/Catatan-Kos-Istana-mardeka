@@ -7,8 +7,8 @@ const AUTH_SECRET =
   "catatan-kos-istana-mardeka-session-key-v1-2026";
 
 const ALLOWED_ACCOUNTS: Record<string, string> = {
-  fadlifrifwan:
-    "29acd501845e60462db9c1e34585926995214f0d4f613fb573486ea4748d906b",
+  fadlirifwan:
+    "af3c2645db908c1f69b79ca215bf15486eae84b6c52552c50dca479a879277b8",
   imasartati:
     "ee802cf74b735e9f5fd86f0b717edcc723f79460bfc80a5d22808979d5ef9979",
 };

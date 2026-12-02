@@ -6,6 +6,7 @@ import type { KosSettings } from "@/lib/types";
 import { useKosData } from "@/components/KosDataProvider";
 import {
   DownloadIcon,
+  LogoutIcon,
   MoonIcon,
   SunIcon,
   TrashIcon,
@@ -231,9 +232,11 @@ function SettingsForms({
 export default function PengaturanPage() {
   const {
     data,
+    currentUser,
     uiPrefs,
     setTheme,
     setTextScale,
+    logout,
     updateSettings,
     loadDemoData,
     clearDemoData,
@@ -456,6 +459,33 @@ export default function PengaturanPage() {
           >
             <TrashIcon className="h-4 w-4" />
             <span>Kosongkan Semua Data</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Section 5: Account Session */}
+      <section
+        aria-label="Akun pengelola"
+        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              Akun Pengelola
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              {currentUser
+                ? `Sedang masuk sebagai: ${currentUser}`
+                : "Sesi pengelola aktif di perangkat ini."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[var(--border-control)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--badge-late-bg)] hover:text-[var(--badge-late-text)]"
+          >
+            <LogoutIcon className="h-4 w-4" />
+            <span>Keluar dari Akun</span>
           </button>
         </div>
       </section>

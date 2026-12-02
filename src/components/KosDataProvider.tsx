@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { getCurrentMonthKey, getTodayYmd } from "@/lib/format";
 import {
   createDemoDataset,
@@ -50,6 +51,7 @@ export interface PaymentInput {
 interface KosContextValue {
   status: "loading" | "ready" | "error";
   errorMessage: string;
+  currentUser: string | null;
   data: AppData;
   uiPrefs: UiPreferences;
   selectedMonth: string;
@@ -59,6 +61,7 @@ interface KosContextValue {
   showToast: (msg: string) => void;
   setTheme: (theme: "light" | "dark") => void;
   setTextScale: (scale: "normal" | "large") => void;
+  logout: () => Promise<void>;
   addTenant: (input: TenantInput) => boolean;
   updateTenant: (id: string, input: TenantInput) => boolean;
   toggleTenantActive: (id: string) => boolean;
@@ -76,8 +79,11 @@ interface KosContextValue {
 const KosContext = createContext<KosContextValue | null>(null);
 
 export function KosDataProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const [currentUser, setCurrentUser] = useState<string | null>(null);
   const [data, setData] = useState<AppData>(() => createEmptyAppData());
   const [uiPrefs, setUiPrefs] = useState<UiPreferences>(DEFAULT_UI_PREFS);
   const [selectedMonth, setSelectedMonth] = useState<string>(() =>
@@ -130,6 +136,39 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
     });
     return () => cancelAnimationFrame(raf);
   }, [performLoad]);
+
+  useEffect(() => {
+    let active = true;
+    if (pathname !== "/login") {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            json: { authenticated?: boolean; user?: { username?: string } } | null
+          ) => {
+            if (active && json?.authenticated && json.user?.username) {
+              setCurrentUser(json.user.username);
+            }
+          }
+        )
+        .catch(() => {
+          // Session proxy enforces route protection cleanly
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  const logout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setCurrentUser(null);
+      router.replace("/login");
+      router.refresh();
+    }
+  }, [router]);
 
   const commitData = useCallback(
     (updater: (prev: AppData) => AppData): boolean => {
@@ -424,6 +463,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
     () => ({
       status,
       errorMessage,
+      currentUser,
       data,
       uiPrefs,
       selectedMonth,
@@ -433,6 +473,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
       showToast,
       setTheme,
       setTextScale,
+      logout,
       addTenant,
       updateTenant,
       toggleTenantActive,
@@ -449,6 +490,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
     [
       status,
       errorMessage,
+      currentUser,
       data,
       uiPrefs,
       selectedMonth,
@@ -457,6 +499,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
       showToast,
       setTheme,
       setTextScale,
+      logout,
       addTenant,
       updateTenant,
       toggleTenantActive,

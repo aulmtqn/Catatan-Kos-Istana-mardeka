@@ -9,6 +9,7 @@ Reading this as: mobile-first operational rent-tracking web app for Indonesian b
 - Mobile Navigation & Cards (`706:11696`, `706:12321`): Light mint-white canvas (`#F8FFFD`), compact top header with geometric house mark, fixed bottom navigation with active pill (`#F3FBF6`), spacious rounded cards, clear empty states.
 - Admin Desktop & Billing Screens (`1264:104054`, `1264:105783`, `1264:105100`, `1264:107740`): Deep forest sidebar (`#074337`) with white active pill, structured tenant/invoice tables, green 6-month revenue bar charts.
 - Reminder Preview (`1264:112191`): Clean mint-tinted message preview card (`#F3FBF6`) with editable Indonesian reminder text and primary action button.
+- Login Screen (`703:11659` Mobile LOGIN): Centered brand mark (`HouseIcon` + `Catatan Kos`), clean bordered login card (`max-w-md`) with visible labels, show/hide password toggle, and zero registration clutter.
 
 ## WCAG AA Verified Color System
 

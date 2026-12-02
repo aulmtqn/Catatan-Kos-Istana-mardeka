@@ -11,6 +11,7 @@ import {
   BillIcon,
   ChartIcon,
   HouseIcon,
+  LogoutIcon,
   MoonIcon,
   SettingsIcon,
   SunIcon,
@@ -29,16 +30,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     status,
     errorMessage,
+    currentUser,
     data,
     uiPrefs,
     selectedMonth,
     todayYmd,
     toastMessage,
     setTheme,
+    logout,
     clearDemoData,
     resetAllData,
     retryLoad,
   } = useKosData();
+
+  if (pathname === "/login") {
+    return (
+      <div className="min-h-dvh bg-[var(--bg-page)] text-[var(--text-primary)]">
+        <a href="#main-content" className="skip-link">
+          Lewati ke isi utama
+        </a>
+        {children}
+      </div>
+    );
+  }
 
   const bills = getMonthlyBills(
     data.tenants,
@@ -120,7 +134,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-white/15 pt-4">
+        <div className="space-y-2.5 border-t border-white/15 pt-4">
+          {currentUser ? (
+            <p className="truncate px-1 text-xs font-semibold text-white">
+              Akun: {currentUser}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => setTheme(nextTheme)}
@@ -132,6 +151,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ) : (
               <SunIcon className="h-4 w-4" />
             )}
+          </button>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white hover:bg-white/15"
+          >
+            <span>Keluar</span>
+            <LogoutIcon className="h-4 w-4" />
           </button>
           <p className="px-1 text-xs text-[var(--brand-deep-muted)]">
             Hari ini: {formatShortDate(todayYmd)}
@@ -160,21 +187,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setTheme(nextTheme)}
-            aria-label={themeLabel}
-            className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-          >
-            {uiPrefs.theme === "dark" ? (
-              <MoonIcon className="h-4 w-4" />
-            ) : (
-              <SunIcon className="h-4 w-4" />
-            )}
-            <span className="hidden sm:inline">
-              {uiPrefs.theme === "dark" ? "Gelap" : "Terang"}
-            </span>
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTheme(nextTheme)}
+              aria-label={themeLabel}
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            >
+              {uiPrefs.theme === "dark" ? (
+                <MoonIcon className="h-4 w-4" />
+              ) : (
+                <SunIcon className="h-4 w-4" />
+              )}
+              <span className="hidden sm:inline">
+                {uiPrefs.theme === "dark" ? "Gelap" : "Terang"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              aria-label="Keluar dari akun"
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--badge-late-bg)] hover:text-[var(--badge-late-text)]"
+            >
+              <LogoutIcon className="h-4 w-4" />
+              <span>Keluar</span>
+            </button>
+          </div>
         </header>
 
         {/* Demo Mode Banner */}

@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getCurrentMonthKey, getTodayYmd } from "@/lib/format";
+import { createInitialKosData } from "@/lib/initialKosData";
 import {
   createDemoDataset,
   createEmptyAppData,
@@ -71,6 +72,7 @@ interface KosContextValue {
   updateSettings: (nextSettings: KosSettings) => boolean;
   loadDemoData: () => boolean;
   clearDemoData: () => boolean;
+  restoreInitialKosData: () => boolean;
   importBackupJson: (rawJson: string) => { ok: boolean; error?: string };
   resetAllData: () => boolean;
   retryLoad: () => void;
@@ -459,6 +461,21 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, [showToast]);
 
+  const restoreInitialKosData = useCallback(() => {
+    const seeded = createInitialKosData();
+    const saved = saveAppDataToStorage(seeded);
+    if (!saved) {
+      showToast("Gagal menyimpan data awal kos ke penyimpanan browser.");
+      return false;
+    }
+    setData(seeded);
+    setStatus("ready");
+    setErrorMessage("");
+    setSelectedMonth(getCurrentMonthKey());
+    showToast("Data awal kos (34 penghuni) berhasil dimuat.");
+    return true;
+  }, [showToast]);
+
   const value = useMemo<KosContextValue>(
     () => ({
       status,
@@ -483,6 +500,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
       updateSettings,
       loadDemoData,
       clearDemoData,
+      restoreInitialKosData,
       importBackupJson,
       resetAllData,
       retryLoad: performLoad,
@@ -509,6 +527,7 @@ export function KosDataProvider({ children }: { children: React.ReactNode }) {
       updateSettings,
       loadDemoData,
       clearDemoData,
+      restoreInitialKosData,
       importBackupJson,
       resetAllData,
       performLoad,

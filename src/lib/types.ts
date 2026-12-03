@@ -38,6 +38,7 @@ export interface KosSettings {
 
 export interface AppData {
   version: number;
+  seedVersion?: string;
   settings: KosSettings;
   tenants: Tenant[];
   payments: PaymentRecord[];

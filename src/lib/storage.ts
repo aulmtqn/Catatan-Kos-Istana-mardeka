@@ -1,4 +1,8 @@
 import { getTodayYmd, shiftMonth } from "./format";
+import {
+  createInitialKosData,
+  INITIAL_KOS_SEED_VERSION,
+} from "./initialKosData";
 import type { AppData, KosSettings, PaymentRecord, Tenant, UiPreferences } from "./types";
 
 export const STORAGE_KEY = "catatan-kos-data-v1";
@@ -20,6 +24,7 @@ export const DEFAULT_UI_PREFS: UiPreferences = {
 export function createEmptyAppData(): AppData {
   return {
     version: 1,
+    seedVersion: INITIAL_KOS_SEED_VERSION,
     settings: { ...DEFAULT_SETTINGS },
     tenants: [],
     payments: [],
@@ -104,6 +109,8 @@ export function validateAppData(raw: unknown): { ok: true; data: AppData } | { o
     ok: true,
     data: {
       version: 1,
+      seedVersion:
+        typeof obj.seedVersion === "string" ? obj.seedVersion : undefined,
       settings,
       tenants,
       payments,
@@ -111,17 +118,100 @@ export function validateAppData(raw: unknown): { ok: true; data: AppData } | { o
   };
 }
 
+export function mergeInitialKosData(existing: AppData): AppData {
+  const realTenants = existing.tenants.filter((t) => !t.isDemo);
+  if (realTenants.length === 0) {
+    return createInitialKosData();
+  }
+
+  const seeded = createInitialKosData();
+  const tenantsByName = new Map<string, Tenant>();
+  for (const t of existing.tenants) {
+    if (!t.isDemo) {
+      tenantsByName.set(t.name.trim().toLowerCase(), t);
+    }
+  }
+
+  const nextTenants = [...existing.tenants];
+  const seedToActualTenantId = new Map<string, string>();
+
+  for (const seedTenant of seeded.tenants) {
+    const key = seedTenant.name.trim().toLowerCase();
+    const matched = tenantsByName.get(key);
+    if (matched) {
+      seedToActualTenantId.set(seedTenant.id, matched.id);
+    } else {
+      nextTenants.push(seedTenant);
+      tenantsByName.set(key, seedTenant);
+      seedToActualTenantId.set(seedTenant.id, seedTenant.id);
+    }
+  }
+
+  const nextPayments = [...existing.payments];
+  const paymentKeys = new Set(
+    existing.payments.map((p) => `${p.tenantId}::${p.month}`)
+  );
+
+  for (const seedPayment of seeded.payments) {
+    const targetTenantId =
+      seedToActualTenantId.get(seedPayment.tenantId) ?? seedPayment.tenantId;
+    const key = `${targetTenantId}::${seedPayment.month}`;
+    if (!paymentKeys.has(key)) {
+      nextPayments.push({
+        ...seedPayment,
+        tenantId: targetTenantId,
+      });
+      paymentKeys.add(key);
+    }
+  }
+
+  const hasCustomKosName =
+    existing.settings.kosName.trim() !== "" &&
+    existing.settings.kosName.trim() !== DEFAULT_SETTINGS.kosName;
+
+  const settings: KosSettings = {
+    kosName: hasCustomKosName
+      ? existing.settings.kosName
+      : seeded.settings.kosName,
+    ownerName: existing.settings.ownerName.trim()
+      ? existing.settings.ownerName
+      : seeded.settings.ownerName,
+    bankInfo: existing.settings.bankInfo,
+    defaultDueDay: existing.settings.defaultDueDay || seeded.settings.defaultDueDay,
+    defaultRent: existing.settings.defaultRent || seeded.settings.defaultRent,
+  };
+
+  return {
+    version: 1,
+    seedVersion: INITIAL_KOS_SEED_VERSION,
+    settings,
+    tenants: nextTenants,
+    payments: nextPayments,
+  };
+}
+
 export function loadAppDataFromStorage(): { ok: true; data: AppData } | { ok: false; error: string } {
   try {
     if (typeof window === "undefined") {
-      return { ok: true, data: createEmptyAppData() };
+      return { ok: true, data: createInitialKosData() };
     }
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { ok: true, data: createEmptyAppData() };
+      const seeded = createInitialKosData();
+      saveAppDataToStorage(seeded);
+      return { ok: true, data: seeded };
     }
     const parsed = JSON.parse(raw) as unknown;
-    return validateAppData(parsed);
+    const validated = validateAppData(parsed);
+    if (!validated.ok) {
+      return validated;
+    }
+    if (validated.data.seedVersion !== INITIAL_KOS_SEED_VERSION) {
+      const upgraded = mergeInitialKosData(validated.data);
+      saveAppDataToStorage(upgraded);
+      return { ok: true, data: upgraded };
+    }
+    return validated;
   } catch {
     return {
       ok: false,

@@ -240,6 +240,7 @@ export default function PengaturanPage() {
     updateSettings,
     loadDemoData,
     clearDemoData,
+    restoreInitialKosData,
     importBackupJson,
     resetAllData,
     showToast,
@@ -249,6 +250,7 @@ export default function PengaturanPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState("");
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmRestoreOpen, setConfirmRestoreOpen] = useState(false);
 
   const hasDemoData = data.tenants.some((t) => t.isDemo);
 
@@ -434,6 +436,20 @@ export default function PengaturanPage() {
         ) : null}
 
         <div className="mt-5 flex flex-wrap gap-3 border-t border-[var(--border-subtle)] pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              if (data.tenants.length > 0) {
+                setConfirmRestoreOpen(true);
+              } else {
+                restoreInitialKosData();
+              }
+            }}
+            className="min-h-[44px] rounded-xl border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-sm font-semibold text-[var(--brand-text)] hover:opacity-90"
+          >
+            Muat Data Awal Kos (34 Penghuni)
+          </button>
+
           {hasDemoData ? (
             <button
               type="button"
@@ -446,7 +462,7 @@ export default function PengaturanPage() {
             <button
               type="button"
               onClick={loadDemoData}
-              className="min-h-[44px] rounded-xl border border-[var(--border-control)] bg-[var(--bg-subtle)] px-4 py-2 text-sm font-semibold text-[var(--brand-text)] hover:opacity-90"
+              className="min-h-[44px] rounded-xl border border-[var(--border-control)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
             >
               Muat Data Contoh (Simulasi)
             </button>
@@ -489,6 +505,38 @@ export default function PengaturanPage() {
           </button>
         </div>
       </section>
+
+      <Modal
+        open={confirmRestoreOpen}
+        onClose={() => setConfirmRestoreOpen(false)}
+        title="Muat Ulang Data Awal Kos?"
+        subtitle="Daftar penghuni dan catatan pembayaran saat ini di browser akan diganti dengan 34 data penghuni awal Kos Suluh & Gift Top (Nov - Des 2026)."
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-muted)]">
+            Unduh cadangan JSON terlebih dahulu jika Anda memiliki perubahan manual yang ingin disimpan.
+          </p>
+          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setConfirmRestoreOpen(false)}
+              className="min-h-[46px] rounded-xl border border-[var(--border-control)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                restoreInitialKosData();
+                setConfirmRestoreOpen(false);
+              }}
+              className="min-h-[46px] rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-on-primary)]"
+            >
+              Ya, Muat Data Awal
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         open={confirmResetOpen}

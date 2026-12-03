@@ -39,7 +39,7 @@ Aplikasi web **mobile-first** berbasis **Next.js (App Router, TypeScript, Tailwi
    - Autentikasi sisi server (`/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) dan proteksi rute lewat Next.js 16 `src/proxy.ts` menggunakan cookie `HttpOnly` bertanda tangan HMAC untuk dua akun pengelola terdaftar (`fadlirifwan` dan `imasartati`), plus tombol `Keluar` di header HP, sidebar desktop, dan halaman Pengaturan.
 6. **Penyimpanan & Keamanan Data:**
    - Berjalan langsung tanpa setup server/database tambahan menggunakan `localStorage` browser (`catatan-kos-data-v1`) dan mendukung export/import JSON.
-   - Aplikasi mulai bersih dengan 0 data penghuni agar tidak membingungkan dengan data palsu, namun menyediakan tombol `Coba Data Contoh (Simulasi)` yang ditandai label `[Contoh]` bila ingin mencoba alurnya lebih dulu.
+   - Membawa data awal bawaan (34 penghuni aktif Kos Suluh & Gift Top beserta 37 catatan pemasukan 1 bulan terakhir Nov - Des 2026 dari rekap WhatsApp) yang dimigrasikan otomatis ke `localStorage`, plus tombol `Muat Data Awal Kos (34 Penghuni)` dan `Coba Data Contoh (Simulasi)` bila ingin mencoba alur simulasi.
 
 ## 4. Cara Deploy ke Vercel
 1. Push folder proyek ini ke GitHub/GitLab/Bitbucket, atau jalankan `npx vercel` dari terminal di dalam folder proyek.
